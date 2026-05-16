@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HAVEN — Our Legacy & Story</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --cream: #F8F4EE;
+    --charcoal: #1C1C1E;
+    --stone: #6B6560;
+    --warm-white: #FDFAF6;
+    --border: rgba(201,168,76,0.25);
+  }
+ 
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  html { scroll-behavior: smooth; }
+ 
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--warm-white);
+    color: var(--charcoal);
+    overflow-x: hidden;
+    cursor: none;
+  }
+ 
+  /* Custom Cursor */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.4s ease, width 0.3s, height 0.3s;
+  }
+  .cursor-ring.hover { width: 60px; height: 60px; }
+ 
+  /* Navbar (Consistent with internal pages) */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 1000;
+    padding: 16px 60px;
+    background: rgba(28,28,30,0.95);
+    backdrop-filter: blur(12px);
+    display: flex; align-items: center; justify-content: space-between;
+    transition: background 0.4s, padding 0.4s;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; font-weight: 300; letter-spacing: 6px;
+    color: var(--warm-white);
+    text-decoration: none;
+  }
+  .logo span { color: var(--gold); }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a {
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+    font-size: 13px; letter-spacing: 2px; text-transform: uppercase;
+    font-weight: 400;
+    position: relative; padding-bottom: 4px;
+    transition: color 0.3s;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 0; height: 1px; background: var(--gold);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 10px 24px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+    cursor: none; transition: all 0.3s;
+    text-decoration: none;
+  }
+  .nav-cta:hover { background: var(--gold); color: var(--charcoal); }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: none; }
+  .hamburger span { width: 24px; height: 1px; background: white; transition: all 0.3s; }
+ 
+  /* PAGE HEADER */
+  .page-header {
+    background: var(--charcoal);
+    padding: 180px 60px 80px;
+    text-align: center;
+    position: relative;
+  }
+  .page-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 300;
+    color: var(--warm-white);
+    margin-bottom: 16px;
+  }
+  .page-title em { font-style: italic; color: var(--gold-light); }
+  .page-subtitle {
+    font-size: 14px;
+    color: var(--stone);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  /* SECTION STRUCTURES */
+  section { padding: 120px 60px; }
+  .section-tag {
+    font-size: 10px; letter-spacing: 4px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 20px;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .section-tag::before {
+    content: ''; width: 32px; height: 1px; background: var(--gold);
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 300; line-height: 1.1;
+    color: var(--charcoal);
+  }
+
+  /* DETAILED MANIFESTO SECTION */
+  .manifesto { background: var(--warm-white); }
+  .manifesto-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 80px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .manifesto-text {
+    font-size: 16px;
+    color: var(--stone);
+    line-height: 1.8;
+    font-weight: 300;
+  }
+  .manifesto-text p {
+    margin-bottom: 24px;
+  }
+  .manifesto-text strong {
+    color: var(--charcoal);
+    font-weight: 500;
+  }
+
+  /* CORE VALUES INTERACTIVE TILES */
+  .values { background: var(--cream); }
+  .values-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 64px;
+  }
+  .value-card {
+    background: white;
+    padding: 60px 40px;
+    transition: background 0.4s, color 0.4s;
+  }
+  .value-card:hover {
+    background: var(--charcoal);
+  }
+  .value-icon {
+    font-size: 32px;
+    color: var(--gold);
+    margin-bottom: 28px;
+  }
+  .value-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 400;
+    margin-bottom: 16px;
+    color: var(--charcoal);
+    transition: color 0.3s;
+  }
+  .value-desc {
+    font-size: 14px;
+    color: var(--stone);
+    line-height: 1.7;
+    font-weight: 300;
+    transition: color 0.3s;
+  }
+  .value-card:hover .value-title { color: var(--warm-white); }
+  .value-card:hover .value-desc { color: rgba(255,255,255,0.5); }
+
+  /* TEAM / CURATORS SECTION */
+  .team { background: var(--warm-white); }
+  .team-header {
+    margin-bottom: 64px;
+    text-align: center;
+  }
+  .team-header .section-tag { justify-content: center; }
+  .team-header .section-tag::before { display: none; }
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .team-card {
+    background: var(--charcoal);
+    position: relative;
+    overflow: hidden;
+    cursor: none;
+  }
+  .team-img-wrapper {
+    overflow: hidden;
+    height: 420px;
+    position: relative;
+  }
+  .team-img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: brightness(0.75) grayscale(0.2);
+    transition: transform 0.7s ease, filter 0.7s;
+  }
+  .team-card:hover .team-img {
+    transform: scale(1.05);
+    filter: brightness(0.5) grayscale(0);
+  }
+  .team-info {
+    padding: 24px;
+    background: #151517;
+    border-top: 1px solid rgba(201,168,76,0.1);
+    text-align: center;
+  }
+  .team-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 24px;
+    font-weight: 300;
+    color: white;
+    margin-bottom: 4px;
+  }
+  .team-role {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  /* CALL TO ACTION */
+  .inner-cta {
+    background: var(--charcoal);
+    padding: 100px 60px;
+    text-align: center;
+  }
+  .inner-cta h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 42px;
+    font-weight: 300;
+    color: white;
+    margin-bottom: 20px;
+  }
+  .inner-cta h3 em { font-style: italic; color: var(--gold); }
+  .inner-cta p {
+    color: rgba(255,255,255,0.5);
+    max-width: 500px;
+    margin: 0 auto 40px;
+    font-weight: 300;
+    line-height: 1.7;
+  }
+  .btn-gold {
+    display: inline-block;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 14px 36px;
+    font-size: 12px; letter-spacing: 2.5px; text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  .btn-gold:hover { background: var(--gold); color: var(--charcoal); }
+
+  /* FOOTER */
+  footer {
+    background: #111012;
+    padding: 80px 60px 40px;
+  }
+  .footer-top {
+    display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 60px; margin-bottom: 60px;
+  }
+  .footer-brand .logo { font-size: 24px; }
+  .footer-tagline {
+    color: rgba(255,255,255,0.35); font-size: 13px;
+    line-height: 1.7; font-weight: 300; margin-top: 16px; max-width: 280px;
+  }
+  .footer-socials { display: flex; gap: 16px; margin-top: 28px; }
+  .social-btn {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.5);
+    text-decoration: none; font-size: 14px;
+    transition: all 0.3s;
+  }
+  .social-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .footer-col h4 {
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: rgba(255,255,255,0.4); margin-bottom: 24px;
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .footer-col ul a {
+    color: rgba(255,255,255,0.5); text-decoration: none;
+    font-size: 14px; font-weight: 300;
+    transition: color 0.3s;
+  }
+  .footer-col ul a:hover { color: var(--gold); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.07);
+    padding-top: 32px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-copy {
+    color: rgba(255,255,255,0.25); font-size: 13px; font-weight: 300;
+  }
+  .footer-legal { display: flex; gap: 28px; }
+  .footer-legal a {
+    color: rgba(255,255,255,0.25); font-size: 12px;
+    text-decoration: none; transition: color 0.3s;
+  }
+  .footer-legal a:hover { color: rgba(255,255,255,0.5); }
+ 
+  /* SCROLL REVEAL ANIMATIONS */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+ 
+  /* RESPONSIVE DESIGN */
+  @media (max-width: 900px) {
+    nav { padding: 14px 28px; }
+    .nav-links { display: none; flex-direction: column; gap: 0; position: absolute; top: 100%; left: 0; right: 0; background: rgba(28,28,30,0.98); backdrop-filter: blur(12px); padding: 20px 28px; }
+    .nav-links.open { display: flex; }
+    .nav-links a { padding: 14px 0; font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .nav-cta { display: none; }
+    .hamburger { display: flex; }
+    
+    .page-header { padding: 140px 28px 60px; }
+    section { padding: 80px 28px; }
+    .manifesto-grid { grid-template-columns: 1fr; gap: 40px; }
+    .values-grid { grid-template-columns: 1fr; }
+    .team-grid { grid-template-columns: 1fr; gap: 30px; }
+    
+    footer { padding: 60px 28px 28px; }
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 40px; }
+    .footer-bottom { flex-direction: column; gap: 16px; text-align: center; }
+  }
+  @media (max-width: 480px) {
+    .footer-top { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+ 
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+ 
+<nav id="navbar">
+  <a href="index.html" class="logo">H<span>A</span>VEN</a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="properties.html">Properties</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="testimonials.html">Reviews</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <a href="consultation.html" class="nav-cta">Book Consultation</a>
+  <div class="hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<section class="page-header">
+  <h1 class="page-title">The Legacy of <em>Haven</em></h1>
+  <p class="page-subtitle">Built On Art, Form, and Intention</p>
+</section>
+
+<section class="manifesto">
+  <div class="manifesto-grid">
+    <div class="reveal">
+      <div class="section-tag">Our Foundations</div>
+      <h2 class="section-title">An Uncompromising Approach to Living</h2>
+    </div>
+    <div class="manifesto-text reveal">
+      <p>Founded at the intersection of structural architectural appreciation and bespoke luxury service, HAVEN challenges the standard tenets of typical brokerage systems. We do not look at spaces simply as commodities; we understand them as physical multi-generational legacies.</p>
+      <p>Every listing accepted into our global collection is rigorously evaluated for its uniqueness, architectural cohesion, and spatial character. We maintain that <strong>extraordinary lives</strong> require carefully harmonized structural surroundings to grow seamlessly.</p>
+    </div>
+  </div>
+</section>
+
+<section class="values">
+  <div class="reveal" style="text-align: center;">
+    <div class="section-tag" style="justify-content: center;">Core Standards</div>
+    <h2 class="section-title">Our Operational Pillars</h2>
+  </div>
+  <div class="values-grid">
+    <div class="value-card reveal">
+      <div class="value-icon">✦</div>
+      <h3 class="value-title">Informed Aesthetic</h3>
+      <p class="value-desc">Our selection parameters are anchored in design history. We provide true analytical assessments of space, materials, and long-term architectural longevity.</p>
+    </div>
+    <div class="value-card reveal">
+      <div class="value-icon">⚖</div>
+      <h3 class="value-title">Total Discretion</h3>
+      <p class="value-desc">Operating at higher asset brackets demands flawless operational boundaries. Our off-market dealings are executed under absolute privacy standards.</p>
+    </div>
+    <div class="value-card reveal">
+      <div class="value-icon">⚜</div>
+      <h3 class="value-title">Sovereign Counsel</h3>
+      <p class="value-desc">We do not push standard timeline models. We function strictly as multi-tier advisory figures helping protect your wealth and real estate profile resources.</p>
+    </div>
+  </div>
+</section>
+
+<section class="team">
+  <div class="team-header reveal">
+    <div class="section-tag">The Curators</div>
+    <h2 class="section-title">Founding Minds</h2>
+  </div>
+  <div class="team-grid">
+    <div class="team-card reveal">
+      <div class="team-img-wrapper">
+        <img class="team-img" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=500&q=80" alt="Eleanor Hargrove"/>
+      </div>
+      <div class="team-info">
+        <h4 class="team-name">Eleanor Hargrove</h4>
+        <p class="team-role">Founder & Chief Architect</p>
+      </div>
+    </div>
+    <div class="team-card reveal">
+      <div class="team-img-wrapper">
+        <img class="team-img" src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=500&q=80" alt="Maximilian Vance"/>
+      </div>
+      <div class="team-info">
+        <h4 class="team-name">Maximilian Vance</h4>
+        <p class="team-role">Managing Director, Global Assets</p>
+      </div>
+    </div>
+    <div class="team-card reveal">
+      <div class="team-img-wrapper">
+        <img class="team-img" src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=500&q=80" alt="Saskia Laurent"/>
+      </div>
+      <div class="team-info">
+        <h4 class="team-name">Saskia Laurent</h4>
+        <p class="team-role">Head of Private Acquisitions</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="inner-cta reveal">
+  <h3>Ready to Coordinate Your Strategy?</h3>
+  <p>Connect directly with our advisory partners at one of our 22 core corporate regional offices.</p>
+  <a href="consultation.html" class="btn-gold">Schedule Private Briefing</a>
+</section>
+
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="index.html" class="logo">H<span style="color:var(--gold)">A</span>VEN</a>
+      <p class="footer-tagline">Curating extraordinary homes for discerning clients since 1998. Where luxury meets legacy.</p>
+      <div class="footer-socials">
+        <a class="social-btn" href="https://linkedin.com" target="_blank" rel="noopener noreferrer">in</a>
+        <a class="social-btn" href="https://instagram.com" target="_blank" rel="noopener noreferrer">ig</a>
+        <a class="social-btn" href="https://twitter.com" target="_blank" rel="noopener noreferrer">tw</a>
+        <a class="social-btn" href="https://youtube.com" target="_blank" rel="noopener noreferrer">yt</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Properties</h4>
+      <ul>
+        <li><a href="properties.html">Residential</a></li>
+        <li><a href="properties.html">Commercial</a></li>
+        <li><a href="properties.html">International</a></li>
+        <li><a href="properties.html">Off-Market</a></li>
+        <li><a href="properties.html">New Developments</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="about.html">Our Story</a></li>
+        <li><a href="about.html">Team</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="testimonials.html">Reviews</a></li>
+        <li><a href="consultation.html">Consultation Center</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact Hubs</h4>
+      <ul>
+        <li><a href="contact.html?office=ny">New York</a></li>
+        <li><a href="contact.html?office=los-angeles">Los Angeles</a></li>
+        <li><a href="contact.html?office=london">London</a></li>
+        <li><a href="contact.html?office=dubai">Dubai</a></li>
+        <li><a href="contact.html?office=singapore">Singapore</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2026 HAVEN Luxury Real Estate. All rights reserved.</p>
+    <div class="footer-legal">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Cookie Policy</a>
+    </div>
+  </div>
+</footer>
+ 
+<script>
+  // Custom Cursor Interaction
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  
+  function animateCursor() {
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+  
+  document.querySelectorAll('a, button, .team-card, .value-card, .social-btn').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('hover'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('hover'));
+  });
+ 
+  // Hamburger Nav
+  const hamburger = document.getElementById('hamburger');
+  const navLinks = document.getElementById('navLinks');
+  hamburger.addEventListener('click', () => navLinks.classList.toggle('open'));
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+ 
+  // Reveal animations
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.05 });
+  reveals.forEach(r => observer.observe(r));
+</script>
+</body>
+</html>

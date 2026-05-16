@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HAVEN — Private Consultation Session</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --cream: #F8F4EE;
+    --charcoal: #1C1C1E;
+    --stone: #6B6560;
+    --warm-white: #FDFAF6;
+    --border: rgba(201,168,76,0.25);
+    --error-red: #D9534F;
+  }
+ 
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  html { scroll-behavior: smooth; }
+ 
+  body {
+    font-family: 'Outfit', sans-serif;
+    background: var(--warm-white);
+    color: var(--charcoal);
+    overflow-x: hidden;
+    cursor: none;
+  }
+ 
+  /* Custom Cursor Elements */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.4s ease, width 0.3s, height 0.3s;
+  }
+  .cursor-ring.hover { width: 60px; height: 60px; }
+ 
+  /* Navbar Layout */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 1000;
+    padding: 16px 60px;
+    background: rgba(28,28,30,0.95);
+    backdrop-filter: blur(12px);
+    display: flex; align-items: center; justify-content: space-between;
+    transition: background 0.4s, padding 0.4s;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px; font-weight: 300; letter-spacing: 6px;
+    color: var(--warm-white);
+    text-decoration: none;
+  }
+  .logo span { color: var(--gold); }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a {
+    color: rgba(255,255,255,0.8);
+    text-decoration: none;
+    font-size: 13px; letter-spacing: 2px; text-transform: uppercase;
+    font-weight: 400;
+    position: relative; padding-bottom: 4px;
+    transition: color 0.3s;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 0; height: 1px; background: var(--gold);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    background: var(--gold);
+    color: var(--charcoal);
+    padding: 10px 24px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+    cursor: none; transition: all 0.3s;
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: none; }
+  .hamburger span { width: 24px; height: 1px; background: white; transition: all 0.3s; }
+ 
+  /* PAGE HEADER */
+  .page-header {
+    background: var(--charcoal);
+    padding: 180px 60px 80px;
+    text-align: center;
+    position: relative;
+  }
+  .page-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(40px, 6vw, 72px);
+    font-weight: 300;
+    color: var(--warm-white);
+    margin-bottom: 16px;
+  }
+  .page-title em { font-style: italic; color: var(--gold-light); }
+  .page-subtitle {
+    font-size: 14px;
+    color: var(--stone);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  /* WIZARD CONTAINER ARRANGEMENT */
+  .wizard-section { padding: 100px 60px; background: var(--cream); }
+  .wizard-container { max-width: 800px; margin: 0 auto; background: white; padding: 60px; box-shadow: 0 10px 40px rgba(0,0,0,0.02); }
+  
+  /* Wizard Progress Steps Indication */
+  .wizard-progress { display: flex; justify-content: space-between; margin-bottom: 48px; position: relative; }
+  .wizard-progress::before { content: ''; position: absolute; top: 12px; left: 0; right: 0; height: 1px; background: #EAEAEA; z-index: 1; }
+  .progress-line { position: absolute; top: 12px; left: 0; width: 0%; height: 1px; background: var(--gold); z-index: 1; transition: width 0.4s ease; }
+  .step-node { width: 26px; height: 26px; border-radius: 50%; background: white; border: 1px solid #EAEAEA; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; color: var(--stone); z-index: 2; transition: all 0.3s; }
+  .step-node.active { border-color: var(--gold); background: var(--charcoal); color: var(--gold); }
+  .step-node.complete { border-color: var(--gold); background: var(--gold); color: var(--charcoal); }
+
+  /* Forms Sub-Step Windows */
+  .wizard-step { display: none; }
+  .wizard-step.active { display: block; animation: fadeInStep 0.4s ease forwards; }
+  @keyframes fadeInStep { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .step-title-box { margin-bottom: 32px; }
+  .step-heading { font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 400; color: var(--charcoal); margin-bottom: 8px; }
+  .step-desc { font-size: 14px; color: var(--stone); font-weight: 300; }
+
+  /* Option Track Card Matrix Grid */
+  .track-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 8px; }
+  .track-card { border: 1px solid rgba(0,0,0,0.08); padding: 30px 20px; text-align: center; cursor: none; transition: all 0.3s ease; background: var(--warm-white); }
+  .track-card:hover { border-color: var(--gold); }
+  .track-card.selected { border-color: var(--gold); background: var(--charcoal); color: white; }
+  .track-icon { font-size: 24px; margin-bottom: 16px; color: var(--gold); }
+  .track-label { font-size: 13px; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; }
+
+  /* Input Layout Architecture Elements */
+  .form-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; position: relative; }
+  .form-group label { font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase; color: var(--stone); font-weight: 500; }
+  .form-group input, .form-group select, .form-group textarea {
+    background: var(--warm-white); border: 1px solid rgba(0,0,0,0.08); color: var(--charcoal); padding: 14px 18px;
+    font-family: 'Outfit', sans-serif; font-size: 14px; outline: none; transition: border-color 0.3s; width: 100%; resize: none;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--gold); }
+  
+  /* Inline Error Component Visual Styling */
+  .form-group input.invalid, .form-group select.invalid, .form-group textarea.invalid { border-color: var(--error-red); }
+  .error-msg {
+    font-size: 11px;
+    color: var(--error-red);
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+    display: none;
+  }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* Action Workflow Buttons Layout */
+  .wizard-actions { display: flex; justify-content: space-between; margin-top: 40px; border-top: 1px solid rgba(0,0,0,0.05); padding-top: 28px; }
+  .btn-wizard {
+    background: transparent; border: 1px solid var(--charcoal); color: var(--charcoal); padding: 14px 32px;
+    font-family: 'Outfit', sans-serif; font-size: 12px; letter-spacing: 2px; text-transform: uppercase;
+    font-weight: 600; cursor: none; transition: all 0.3s; text-decoration: none;
+  }
+  .btn-wizard:hover { background: var(--charcoal); color: white; }
+  .btn-wizard.btn-next { background: var(--gold); border-color: var(--gold); color: var(--charcoal); margin-left: auto; }
+  .btn-wizard.btn-next:hover { background: var(--gold-light); border-color: var(--gold-light); }
+  .btn-wizard:disabled { opacity: 0.3; pointer-events: none; }
+
+  /* LUXURY SUCCESS MODAL STYLING */
+  .success-modal {
+    position: fixed; inset: 0;
+    background: rgba(28,28,30,0.85);
+    backdrop-filter: blur(10px);
+    z-index: 2000;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.5s ease;
+    padding: 20px;
+  }
+  .success-modal.open { opacity: 1; pointer-events: all; }
+  .success-modal-content {
+    background: var(--charcoal);
+    border: 1px solid var(--border);
+    padding: 50px 40px;
+    width: 100%; max-width: 550px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+  }
+  .success-icon-badge {
+    font-size: 40px; color: var(--gold); margin-bottom: 24px;
+  }
+  .success-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px; color: white; font-weight: 300; margin-bottom: 20px;
+  }
+  .success-desc {
+    font-size: 14px; color: rgba(255,255,255,0.6); line-height: 1.8; font-weight: 300; margin-bottom: 36px;
+  }
+  .success-desc strong { color: var(--gold-light); font-weight: 400; }
+  .btn-modal-close {
+    background: var(--gold); color: var(--charcoal); border: none; padding: 14px 36px;
+    font-family: 'Outfit', sans-serif; font-size: 11px; letter-spacing: 2.5px;
+    text-transform: uppercase; font-weight: 600; cursor: none; transition: all 0.3s; display: inline-block;
+  }
+  .btn-modal-close:hover { background: var(--gold-light); }
+
+  /* FOOTER */
+  footer {
+    background: #111012;
+    padding: 80px 60px 40px;
+  }
+  .footer-top {
+    display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 60px; margin-bottom: 60px;
+  }
+  .footer-brand .logo { font-size: 24px; }
+  .footer-tagline {
+    color: rgba(255,255,255,0.35); font-size: 13px;
+    line-height: 1.7; font-weight: 300; margin-top: 16px; max-width: 280px;
+  }
+  .footer-socials { display: flex; gap: 16px; margin-top: 28px; }
+  .social-btn {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.5);
+    text-decoration: none; font-size: 14px;
+    transition: all 0.3s;
+  }
+  .social-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .footer-col h4 {
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: rgba(255,255,255,0.4); margin-bottom: 24px;
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .footer-col ul a {
+    color: rgba(255,255,255,0.5); text-decoration: none;
+    font-size: 14px; font-weight: 300;
+    transition: color 0.3s;
+  }
+  .footer-col ul a:hover { color: var(--gold); }
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.07);
+    padding-top: 32px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-copy {
+    color: rgba(255,255,255,0.25); font-size: 13px; font-weight: 300;
+  }
+  .footer-legal { display: flex; gap: 28px; }
+  .footer-legal a {
+    color: rgba(255,255,255,0.25); font-size: 12px;
+    text-decoration: none; transition: color 0.3s;
+  }
+  .footer-legal a:hover { color: rgba(255,255,255,0.5); }
+ 
+  /* SCROLL REVEAL ANIMATIONS */
+  .reveal {
+    opacity: 0; transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+ 
+  /* RESPONSIVE LAYOUT MATRIX BREAKPOINTS */
+  @media (max-width: 900px) {
+    nav { padding: 14px 28px; }
+    .nav-links { display: none; flex-direction: column; gap: 0; position: absolute; top: 100%; left: 0; right: 0; background: rgba(28,28,30,0.98); backdrop-filter: blur(12px); padding: 20px 28px; }
+    .nav-links.open { display: flex; }
+    .nav-links a { padding: 14px 0; font-size: 14px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .nav-cta { display: none; }
+    .hamburger { display: flex; }
+    
+    .page-header { padding: 140px 28px 60px; }
+    .wizard-section { padding: 40px 20px; }
+    .wizard-container { padding: 30px 20px; }
+    .track-grid { grid-template-columns: 1fr; gap: 12px; }
+    
+    footer { padding: 60px 28px 28px; }
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 40px; }
+    .footer-bottom { flex-direction: column; gap: 16px; text-align: center; }
+  }
+  @media (max-width: 480px) {
+    .footer-top { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .success-modal-content { padding: 40px 24px; }
+  }
+</style>
+</head>
+<body>
+ 
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+ 
+<nav id="navbar">
+  <a href="index.html" class="logo">H<span>A</span>VEN</a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="properties.html">Properties</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="testimonials.html">Reviews</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <a href="consultation.html" class="nav-cta">Book Consultation</a>
+  <div class="hamburger" id="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<section class="page-header">
+  <h1 class="page-title">Bespoke <em>Consultation</em></h1>
+  <p class="page-subtitle">Formulate Your Property Strategy</p>
+</section>
+
+<section class="wizard-section">
+  <div class="wizard-container reveal">
+    
+    <div class="wizard-progress">
+      <div class="progress-line" id="progressLine"></div>
+      <div class="step-node active" data-step="1">1</div>
+      <div class="step-node" data-step="2">2</div>
+      <div class="step-node" data-step="3">3</div>
+    </div>
+
+    <form id="consultationWizardForm" onsubmit="return false;">
+      
+      <div class="wizard-step active" id="step1">
+        <div class="step-title-box">
+          <h2 class="step-heading">Select Alignment Focus</h2>
+          <p class="step-desc">Identify the primary context classification tracking for your private advisory framework consultation.</p>
+        </div>
+        <div class="track-grid">
+          <div class="track-card selected" onclick="selectTrack(this, 'Asset Acquisition')">
+            <div class="track-icon">🔑</div>
+            <div class="track-label">Asset Acquisition</div>
+          </div>
+          <div class="track-card" onclick="selectTrack(this, 'Portfolio Divestment')">
+            <div class="track-icon">🏛</div>
+            <div class="track-label">Portfolio Divestment</div>
+          </div>
+          <div class="track-card" onclick="selectTrack(this, 'Private Listing Access')">
+            <div class="track-icon">💎</div>
+            <div class="track-label">Off-Market Directory</div>
+          </div>
+        </div>
+        <input type="hidden" id="selectedTrackField" value="Asset Acquisition"/>
+      </div>
+
+      <div class="wizard-step" id="step2">
+        <div class="step-title-box">
+          <h2 class="step-heading">Account Specifications</h2>
+          <p class="step-desc">Provide direct communication metrics and identity context details for alignment verification routing parameters.</p>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Legal First Name</label>
+            <input type="text" id="firstNameInput" placeholder="Alexander"/>
+            <span class="error-msg" id="firstNameError">First identity parameter is required.</span>
+          </div>
+          <div class="form-group">
+            <label>Legal Last Name</label>
+            <input type="text" id="lastNameInput" placeholder="Hargrove"/>
+            <span class="error-msg" id="lastNameError">Last identity parameter is required.</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Encrypted Mailing Address</label>
+          <input type="email" id="emailInput" placeholder="you@example.com"/>
+          <span class="error-msg" id="emailError">A valid communication channel address is required.</span>
+        </div>
+        <div class="form-group">
+          <label>Target Financial Asset Bracket Allocation</label>
+          <select id="bracketInput">
+            <option>$4M – $6M Valuation Scope</option>
+            <option>$6M – $12M Valuation Scope</option>
+            <option>$12M+ Sovereign Capital Placements</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="wizard-step" id="step3">
+        <div class="step-title-box">
+          <h2 class="step-heading">Strategic Context Intent</h2>
+          <p class="step-desc">Outline any preferred timelines, localized regions of interest, and foundational parameters regarding structural requirements.</p>
+        </div>
+        <div class="form-group">
+          <label>Target Operational Timeline Window</label>
+          <select id="timelineInput">
+            <option>Immediate Placement Action (0-30 Days)</option>
+            <option>Quarterly Capital Staging (90 Days)</option>
+            <option>Long-Term Legacy Horizon Assessment</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Structural Intent & Background Narrative</label>
+          <textarea id="narrativeInput" rows="5" placeholder="Elaborate on specific architectural expectations or structural goals..."></textarea>
+          <span class="error-msg" id="narrativeError">Please provide your structural intent narrative text details.</span>
+        </div>
+      </div>
+
+      <div class="wizard-actions">
+        <button type="button" class="btn-wizard" id="prevBtn" disabled onclick="navigateStep(-1)">Back</button>
+        <button type="button" class="btn-wizard btn-next" id="nextBtn" onclick="navigateStep(1)">Next Step</button>
+      </div>
+
+    </form>
+  </div>
+</section>
+
+<div class="success-modal" id="successModal">
+  <div class="success-modal-content">
+    <div class="success-icon-badge">✦</div>
+    <h3 class="success-title">Strategy Logged</h3>
+    <p class="success-desc" id="successDynamicText"></p>
+    <button class="btn-modal-close" id="closeSuccessBtn">Return to Center</button>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="index.html" class="logo">H<span style="color:var(--gold)">A</span>VEN</a>
+      <p class="footer-tagline">Curating extraordinary homes for discerning clients since 1998. Where luxury meets legacy.</p>
+      <div class="footer-socials">
+        <a class="social-btn" href="https://linkedin.com" target="_blank" rel="noopener noreferrer">in</a>
+        <a class="social-btn" href="https://instagram.com" target="_blank" rel="noopener noreferrer">ig</a>
+        <a class="social-btn" href="https://twitter.com" target="_blank" rel="noopener noreferrer">tw</a>
+        <a class="social-btn" href="https://youtube.com" target="_blank" rel="noopener noreferrer">yt</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Properties</h4>
+      <ul>
+        <li><a href="properties.html">Residential</a></li>
+        <li><a href="properties.html">Commercial</a></li>
+        <li><a href="properties.html">International</a></li>
+        <li><a href="properties.html">Off-Market</a></li>
+        <li><a href="properties.html">New Developments</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul>
+        <li><a href="about.html">Our Story</a></li>
+        <li><a href="about.html">Team</a></li>
+        <li><a href="services.html">Services</a></li>
+        <li><a href="testimonials.html">Reviews</a></li>
+        <li><a href="consultation.html">Consultation Center</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact Hubs</h4>
+      <ul>
+        <li><a href="contact.html?office=ny">New York</a></li>
+        <li><a href="contact.html?office=los-angeles">Los Angeles</a></li>
+        <li><a href="contact.html?office=london">London</a></li>
+        <li><a href="contact.html?office=dubai">Dubai</a></li>
+        <li><a href="contact.html?office=singapore">Singapore</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2026 HAVEN Luxury Real Estate. All rights reserved.</p>
+    <div class="footer-legal">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Cookie Policy</a>
+    </div>
+  </div>
+</footer>
+ 
+<script>
+  // Exact Custom Physics Tracking Cursor from index.html
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  
+  function animateCursor() {
+    cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animateCursor);
+  }
+  animateCursor();
+  
+  // Custom Dynamic Interaction Bind Selector Array Matrix
+  function bindCursorHoverInteractions() {
+    document.querySelectorAll('a, button, input, select, textarea, .track-card, .social-btn, .btn-modal-close').forEach(el => {
+      el.removeEventListener('mouseenter', addRingHover);
+      el.removeEventListener('mouseleave', removeRingHover);
+      el.addEventListener('mouseenter', addRingHover);
+      el.addEventListener('mouseleave', removeRingHover);
+    });
+  }
+  const addRingHover = () => ring.classList.add('hover');
+  const removeRingHover = () => ring.classList.remove('remove');
+  
+  bindCursorHoverInteractions();
+ 
+  // Mobile Hamburger Toggle Functions
+  const hamburger = document.getElementById('hamburger');
+  const navLinks = document.getElementById('navLinks');
+  hamburger.addEventListener('click', () => navLinks.classList.toggle('open'));
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
+ 
+  // Intersection Observer Scroll Reveals
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.05 });
+  reveals.forEach(r => observer.observe(r));
+
+  // MULTI-STEP WIZARD ENGINE PROCESS LOGIC
+  let currentStep = 1;
+  const totalSteps = 3;
+
+  function selectTrack(element, trackName) {
+    document.querySelectorAll('.track-card').forEach(card => card.classList.remove('selected'));
+    element.classList.add('selected');
+    document.getElementById('selectedTrackField').value = trackName;
+  }
+
+  function clearErrors() {
+    document.querySelectorAll('.error-msg').forEach(msg => msg.style.display = 'none');
+    document.querySelectorAll('.wizard-step input, .wizard-step textarea').forEach(el => el.classList.remove('invalid'));
+  }
+
+  function navigateStep(direction) {
+    clearErrors();
+
+    // Step 2 Forward Navigation Evaluation
+    if (direction === 1 && currentStep === 2) {
+      const fNameEl = document.getElementById('firstNameInput');
+      const lNameEl = document.getElementById('lastNameInput');
+      const emailEl = document.getElementById('emailInput');
+
+      let hasStep2Error = false;
+
+      if (!fNameEl.value.trim()) {
+        fNameEl.classList.add('invalid');
+        document.getElementById('firstNameError').style.display = 'block';
+        hasStep2Error = true;
+      }
+      if (!lNameEl.value.trim()) {
+        lNameEl.classList.add('invalid');
+        document.getElementById('lastNameError').style.display = 'block';
+        hasStep2Error = true;
+      }
+      if (!emailEl.value.trim()) {
+        emailEl.classList.add('invalid');
+        document.getElementById('emailError').style.display = 'block';
+        hasStep2Error = true;
+      }
+
+      if (hasStep2Error) return;
+    }
+
+    // Step 3 Final Submission Evaluation Sequence Match
+    if (direction === 1 && currentStep === totalSteps) {
+      const narrativeEl = document.getElementById('narrativeInput');
+      if (!narrativeEl.value.trim()) {
+        narrativeEl.classList.add('invalid');
+        document.getElementById('narrativeError').style.display = 'block';
+        return;
+      }
+      executeWizardSubmission();
+      return;
+    }
+
+    // Modify indices boundaries safely
+    currentStep += direction;
+    if (currentStep < 1) currentStep = 1;
+    if (currentStep > totalSteps) currentStep = totalSteps;
+
+    updateWizardDisplay();
+  }
+
+  function updateWizardDisplay() {
+    document.querySelectorAll('.wizard-step').forEach((step, idx) => {
+      step.classList.toggle('active', (idx + 1) === currentStep);
+    });
+
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    
+    prevBtn.disabled = (currentStep === 1);
+    if (currentStep === totalSteps) {
+      nextBtn.textContent = "Transmit Strategy Request";
+    } else {
+      nextBtn.textContent = "Next Step";
+    }
+
+    document.querySelectorAll('.step-node').forEach((node, idx) => {
+      const stepNum = idx + 1;
+      node.classList.remove('active', 'complete');
+      
+      if (stepNum === currentStep) {
+        node.classList.add('active');
+      } else if (stepNum < currentStep) {
+        node.classList.add('complete');
+      }
+    });
+
+    const progressPercent = ((currentStep - 1) / (totalSteps - 1)) * 100;
+    document.getElementById('progressLine').style.width = progressPercent + '%';
+
+    bindCursorHoverInteractions();
+  }
+
+  // REPLACED ALERT WITH CUSTOM TEMPLATE MODAL
+  const successModal = document.getElementById('successModal');
+  const closeSuccessBtn = document.getElementById('closeSuccessBtn');
+
+  function executeWizardSubmission() {
+    const track = document.getElementById('selectedTrackField').value;
+    const clientName = document.getElementById('firstNameInput').value.trim() + " " + document.getElementById('lastNameInput').value.trim();
+    
+    // Inject narrative text metrics into custom window container properties
+    document.getElementById('successDynamicText').innerHTML = `Strategic Alignment Request complete.<br><br>Account: <strong>${clientName}</strong><br>Track: <strong>${track}</strong><br><br>Your parameter payload is secured. A primary HAVEN senior curator will interface directly via your designated channel inside an immediate operational window.`;
+    
+    // Open Custom Pop-up Modal Matrix
+    successModal.classList.add('open');
+    bindCursorHoverInteractions();
+  }
+
+  // Handle Close Event Trigger
+  closeSuccessBtn.addEventListener('click', () => {
+    successModal.classList.remove('open');
+    document.getElementById('consultationWizardForm').reset();
+    currentStep = 1;
+    updateWizardDisplay();
+  });
+</script>
+</body>
+</html>
